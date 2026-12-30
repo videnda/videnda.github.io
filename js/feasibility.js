@@ -2,7 +2,7 @@
 import { classify, isHidden } from './rules.js';
 import { createClient, createPlayer, parseChannel, parseVideoId, watchUrl } from './youtube.js';
 
-const KEY = 'spectanda.youtubeKey';
+const KEY = 'videnda.youtubeKey';
 const WATCHED_AT = 0.9;
 const $ = (id) => document.getElementById(id);
 
@@ -287,7 +287,7 @@ $('copy').addEventListener('click', async () => {
   const g = groups();
   const list = (name, videos) => (videos.length ? [`\n${name}`, ...videos.map((v) => `- ${v.id} ${v.title} (${describe(v)})`)] : []);
   const text = [
-    'Spectanda step 1a report',
+    'Videnda step 1a report',
     ...summaryRows().map(([name, value]) => `${name}: ${value}`),
     `Playback on this device: ${[...done].map((name) => CHECKS[name]).join(', ') || 'not tested'}`,
     ...list('Possible mistakes', g.suspects),

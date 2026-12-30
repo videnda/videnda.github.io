@@ -1,6 +1,6 @@
-# Spectanda
+# Videnda
 
-*Latin: "things to be watched".*
+*Latin: "things to be seen".*
 
 A calm personal library of the YouTube channels you already subscribe to, sorted into feeds you define. You pick what to watch from a list, newest first. Nothing is chosen for you: no recommendations, comments, view counts or autoplay of the next video.
 
