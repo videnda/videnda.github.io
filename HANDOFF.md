@@ -14,8 +14,8 @@ Step 1a (feasibility test page) is written and tested with made-up data. It has 
 
 ## Next steps
 
-1. Publish the test page at `https://spectanda.github.io` (repository settings, Pages, branch `main`, folder `/ (root)`). The organization and this repository exist.
-2. Create the Google Cloud project and an API key restricted to that address and to the YouTube Data API v3.
+1. Done: the test page is in this repository and published from branch `main` at `https://spectanda.github.io`.
+2. Create the Google Cloud project **through Google's Personal mode page** (`https://console.cloud.google.com/auth/overview/personal`), because that page creates the project and the sign-in client together and an existing project of another kind cannot be converted. Then, in the same project, enable the YouTube Data API v3 and create an API key restricted to that API and to the site's address (`spectanda.github.io` and `spectanda.github.io/*`).
 3. Run the test on the PC and the phone. Go on only if videos play and no normal video is hidden.
 4. **1b:** Google sign-in in Personal mode returns the subscription list. Test it from the phone's home-screen icon as well.
 5. **2:** library without sync: Takeout import, feeds, Unsorted, quick sorting, feed view, search, player, watched, saved, export and restore.
