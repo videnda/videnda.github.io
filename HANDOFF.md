@@ -14,7 +14,7 @@ Step 1a (feasibility test page) is written and tested with made-up data. It has 
 
 ## Next steps
 
-1. Create the GitHub organization and publish the test page at its own address.
+1. Publish the test page at `https://spectanda.github.io` (repository settings, Pages, branch `main`, folder `/ (root)`). The organization and this repository exist.
 2. Create the Google Cloud project and an API key restricted to that address and to the YouTube Data API v3.
 3. Run the test on the PC and the phone. Go on only if videos play and no normal video is hidden.
 4. **1b:** Google sign-in in Personal mode returns the subscription list. Test it from the phone's home-screen icon as well.
