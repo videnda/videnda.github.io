@@ -4,11 +4,13 @@ Last updated: 31 December 2026.
 
 ## State
 
-Step 1 (feasibility test page) is online.
+**Step 1 (feasibility) is complete and passed.** All of it was tried by the owner in Firefox on the PC and on Android.
 
-- **Playback:** passed in Firefox on the PC and on Android.
-- **Shorts and live rules:** first real run on 4 channels and 200 videos: 64 hidden as Shorts, all of them also on YouTube's own list, none missed, 35 finished recordings shown. A larger sample is still needed, including a stream that is live and a music channel.
-- **Google sign-in:** built and tested with a stand-in for Google. **Not** yet tried with the real sign-in window.
+- **Playback:** works on both devices, including full screen, 90% and end detection.
+- **Shorts and live rules:** about 3,000 real videos checked. No normal video was hidden, and every hidden Short was also on YouTube's own list. Under 1% of Shorts slipped through, each exactly one second over the limit.
+- **Google sign-in:** works in Personal mode on both devices, including from the phone's home-screen icon.
+
+Next: step 2, the library without sync.
 
 ## Rules for working on this project
 
@@ -20,8 +22,8 @@ Step 1 (feasibility test page) is online.
 
 1. Done: the test page is published from branch `main` at `https://videnda.github.io`. If publishing ever stays "queued" for more than a few minutes, set the branch to None and then back to `main` in the repository settings, under Pages. That started a new job when restarting the old one did not.
 2. Done: the Google Cloud project was created **through Google's Personal mode page** (`https://console.cloud.google.com/auth/overview/personal`), which creates the project and the sign-in client together. An existing project of another kind cannot be converted. The API key belongs to the same project and is restricted to the YouTube Data API v3 and to `videnda.github.io` and `videnda.github.io/*`.
-3. Run the Shorts and live rules on all the owner's channels. Go on only if no normal video is hidden.
-4. **1b:** Google sign-in in Personal mode returns the subscription list. Test it from the phone's home-screen icon as well.
+3. Done: the Shorts and live rules were checked on real channels.
+4. Done, **1b:** Google sign-in returns the subscription list, also from the home-screen icon.
 5. **2:** library without sync: Takeout import, feeds, Unsorted, quick sorting, feed view, search, player, watched, saved, export and restore.
 6. **3:** sync between devices, with automated tests of the merging.
 7. **4:** "Check for new subscriptions" button.
@@ -41,6 +43,7 @@ Step 1 (feasibility test page) is online.
 | API key sent in a header, not in the web address | Keeps it out of logs and history |
 | Client ID entered on each device, not written in the code | It is not a secret, but it would link the public code to the owner's Google project |
 | Sign-in code loads before the tap | Browsers block sign-in windows that do not open directly on a tap |
+| Shorts one second over the limit stay visible | Owner's choice. YouTube's lengths can be off by a second, but a stray Short is better than a hidden normal video |
 | Music exception in the Shorts rule | YouTube kept 1 to 3 minute vertical videos from music channels as normal until 8 December 2025. The API does not identify those channels, so the Music category is used as a sign. A music channel using another category could still be misjudged |
 | Hidden YouTube lists (`UUSH`, `UULF`) used only to check the rule in the test | Undocumented, so the app must not rely on them |
 
@@ -57,5 +60,4 @@ Step 1 (feasibility test page) is online.
 
 ## Open questions
 
-- Are the subscriptions on the main Google account or a brand account? Personal mode may refuse a brand account.
-- The Takeout file is not exported yet. The owner wants guidance when step 2 starts.
+None for now.
