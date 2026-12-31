@@ -24,7 +24,7 @@ export function channelsView(app, startFilter) {
     signInButton.disabled = true;
     say('Waiting for the Google window…');
     try {
-      const token = await signIn(app.settings.read(app.settings.clientId));
+      const token = await signIn(app.clientId());
       say('Reading your subscriptions…');
       const found = await createClient({ token }).listSubscriptions();
       app.change([['settings', 'lastSignIn'], new Date().toISOString()]);
@@ -224,7 +224,7 @@ export function channelsView(app, startFilter) {
     element,
     async ready() {
       if (followedChannels(app.lib).length && app.settings.read(app.settings.apiKey)) loadNames();
-      if (!app.settings.read(app.settings.clientId)) return say('To use "Check for new subscriptions", add your Google client ID in Settings.');
+      if (!app.clientId()) return say('To use "Check for new subscriptions", add your Google client ID in Settings.');
       try {
         await loadSignIn(); // must be ready before the tap, or the browser blocks the window
         signInButton.disabled = false;

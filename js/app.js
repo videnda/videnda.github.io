@@ -1,7 +1,9 @@
 // Starts the app, keeps the current state and decides which screen to show.
-import { get, listFeeds, channelsIn, set } from './library.js';
+import { get, listFeeds, channelsIn, merge, set, writeFile } from './library.js';
 import { loadLibrary, onLibraryChangedElsewhere, openCache, saveLibrary, settings } from './storage.js';
 import { openCatalogue } from './catalogue.js';
+import { createRemote } from './github.js';
+import { createSync } from './sync.js';
 import { createClient, YouTubeError } from './youtube.js';
 import { h, link } from './dom.js';
 import { channelView, feedView, savedView, searchView } from './view-lists.js';
@@ -14,6 +16,7 @@ const positions = new Map(); // where each screen was scrolled to, and how many 
 let leave = () => {}; // stops the player when leaving the video screen
 let shown = null;
 let noticeTimer;
+let syncShown = {};
 
 const app = {
   lib: loadLibrary(),
@@ -26,13 +29,12 @@ const app = {
     app.save();
   },
   save() {
-    try {
-      app.lib = saveLibrary(app.lib);
-    } catch {
-      app.notify('This change could not be stored: the browser refused or is full. Export a backup in Settings.', true);
-    }
+    store();
+    app.sync.changed();
     showMenus();
   },
+
+  clientId: () => get(app.lib, 'settings', 'googleClientId') ?? '',
 
   client() {
     const key = settings.read(settings.apiKey);
@@ -62,6 +64,46 @@ const app = {
   render,
 };
 
+function store() {
+  try {
+    app.lib = saveLibrary(app.lib);
+  } catch {
+    app.notify('This change could not be stored: the browser refused or is full. Export a backup in Settings.', true);
+  }
+}
+
+// ---------- Sync ----------
+
+app.sync = createSync({
+  connect() {
+    const repository = settings.read(settings.syncRepository);
+    const token = settings.read(settings.syncToken);
+    return repository && token ? createRemote({ repository, token }) : null;
+  },
+  getLocal: () => app.lib,
+  keep(combined) {
+    const news = writeFile(combined) !== writeFile(app.lib);
+    app.lib = merge(app.lib, combined); // a tap during the sync must not be lost
+    if (!news) return;
+    store();
+    libraryChangedElsewhere();
+  },
+  onState(state) {
+    const { problem } = syncShown;
+    syncShown = state;
+    if (state.problem && state.problem !== problem) app.notify(state.problem, true);
+    showMenus();
+    app.onSyncState?.(state);
+  },
+});
+
+/** Another device or tab changed something. Shows it, unless that would disturb what the owner is doing. */
+function libraryChangedElsewhere() {
+  const [screen] = currentPlace();
+  if (screen === 'feed' || screen === 'saved' || screen === 'channel') render();
+  else showMenus();
+}
+
 const SCREENS = {
   feed: (id) => feedView(app, id),
   channel: (id) => channelView(app, id),
@@ -86,6 +128,7 @@ function render({ keepPosition = true } = {}) {
   const place = location.hash || '#/feed/all';
   if (shown && keepPosition) positions.set(shown, { ...positions.get(shown), top: window.scrollY });
   leave();
+  app.onSyncState = null;
   const sameScreen = shown === place;
   shown = place;
   const [screen, value] = currentPlace();
@@ -120,18 +163,28 @@ function showMenus() {
     item('saved', '', 'Saved'),
     item('search', '', 'Search'),
     item('channels', '', 'Channels'),
-    item('settings', '', 'Settings'),
+    item('settings', '', 'Settings', syncShown.problem ? '!' : null),
   );
 }
 
 window.addEventListener('hashchange', () => render());
 onLibraryChangedElsewhere(() => {
   app.lib = loadLibrary();
-  if (currentPlace()[0] !== 'watch') render(); // never interrupt a video
-  else showMenus();
+  libraryChangedElsewhere();
 });
 history.scrollRestoration = 'manual';
 
+// Client IDs entered before sync existed move into the library, so that they are shared too.
+if (!app.clientId() && settings.read(settings.clientId)) {
+  set(app.lib, ['settings', 'googleClientId'], settings.read(settings.clientId));
+  store();
+}
+settings.write(settings.clientId, '');
+
+document.addEventListener('visibilitychange', () => (document.hidden ? app.sync.hidden() : app.sync.seen()));
+window.addEventListener('online', () => app.sync.seen());
+
 render();
+app.sync.run();
 document.querySelector('#feeds [aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
 

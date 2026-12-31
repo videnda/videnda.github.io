@@ -7,7 +7,9 @@ const LIBRARY = 'videnda.library';
 
 export const settings = {
   apiKey: 'videnda.youtubeKey',
-  clientId: 'videnda.googleClientId',
+  clientId: 'videnda.googleClientId', // before sync existed; now kept in the library
+  syncRepository: 'videnda.syncRepository',
+  syncToken: 'videnda.syncToken',
   read: (name) => localStorage.getItem(name) ?? '',
   write: (name, value) => (value ? localStorage.setItem(name, value) : localStorage.removeItem(name)),
 };

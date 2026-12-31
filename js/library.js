@@ -24,7 +24,7 @@ const SHAPE = {
   saved: [VIDEO, 'boolean'],
   watched: [VIDEO, 'boolean'],
   views: [VIEW, SWITCHES],
-  settings: { hideWatched: 'boolean', lastSignIn: 'string' },
+  settings: { hideWatched: 'boolean', lastSignIn: 'string', googleClientId: 'string' },
 };
 
 export const emptyLibrary = () => clean({});
@@ -61,8 +61,17 @@ export function readBackup(text) {
   return clean(file);
 }
 
+/** The text of the sync file. The same library always gives the same text. */
+export function writeFile(lib) {
+  return `${JSON.stringify({ app: 'videnda', version: VERSION, ...sortKeys(clean(lib)) }, null, 1)}\n`
+    // One line per value, which is easier to read and makes the file much smaller.
+    .replace(/\{\n\s+"is": (.*),\n\s+"changed": (".*")\n\s+\}/g, '{ "is": $1, "changed": $2 }');
+}
+
+/** The text of an exported backup: the same, but without the Google client ID. */
 export function writeBackup(lib) {
-  return `${JSON.stringify({ app: 'videnda', version: VERSION, ...sortKeys(lib) }, null, 2)}\n`;
+  const { googleClientId, ...settings } = lib.settings;
+  return writeFile({ ...lib, settings });
 }
 
 // ---------- Combining two copies ----------

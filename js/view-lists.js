@@ -229,7 +229,7 @@ function welcome(app) {
   return h('div', {}, h('h1', {}, 'Welcome to Videnda'),
     h('ol', { class: 'steps' },
       h('li', { class: hasKey ? 'done' : null }, link('#/settings', 'Add your YouTube API key'), hasKey ? ' ✓' : null),
-      h('li', {}, link('#/channels', 'Import your subscriptions'), ', or ', link('#/settings', 'restore a backup'))));
+      h('li', {}, link('#/channels', 'Import your subscriptions'), ', or in Settings ', link('#/settings', 'turn on sync or add a backup'))));
 }
 
 function signInReminder(app, id) {

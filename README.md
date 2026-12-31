@@ -17,7 +17,20 @@ Good to know:
 - A channel checked in the last 30 minutes is not checked again unless you press "Refresh".
 - A list stops at the point where a channel's older videos are not loaded yet. "Show more" continues.
 - Search covers what is already loaded on this device, with a link to the same search on YouTube.
-- Feeds, saved and watched videos are not shared between devices yet. Use a backup to copy them.
+
+## Sync between devices
+
+Optional. Feeds, saved videos, watched marks and the Google client ID are shared through one file, `videnda.json`, in a **private** GitHub repository of your own.
+
+1. Create a private repository for it, separate from this one.
+2. On each device, create a [fine-grained token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) limited to that repository, with "Contents: Read and write" and nothing else.
+3. In Settings, under "Sync", enter the repository and the token.
+
+- Videnda syncs when it opens, when you come back to it, about 15 seconds after a change, and when you leave it. "Sync now" does it at once.
+- Changes made on two devices are combined. If both changed the same thing, the most recent change wins.
+- If GitHub cannot be reached, everything else keeps working, and changes are sent later. A "!" next to "Settings" means that sync needs attention.
+- GitHub keeps every earlier version of the file, under "History". To go back, download an old version and use "Go back to a backup".
+- A public repository is refused.
 
 ## What is hidden
 
@@ -34,7 +47,7 @@ Dates and limits come from [YouTube's help page](https://support.google.com/yout
 
 ## Privacy
 
-Keys, feeds, saved and watched videos stay in this browser. Keys are never part of a backup. Video details from YouTube are kept for at most 30 days. Loading a list, a picture or a video contacts YouTube, and opening "Channels" loads Google's sign-in code if a client ID is set. Sign-in can only read the list of subscriptions, and the access it gives is never stored.
+Keys, feeds, saved and watched videos stay in this browser and, with sync on, the last three also go to your private repository. The API key and the GitHub token are never part of the sync file or a backup, and YouTube titles are never written there. Video details from YouTube are kept for at most 30 days. Loading a list, a picture or a video contacts YouTube, and opening "Channels" loads Google's sign-in code if a client ID is set. Sign-in can only read the list of subscriptions, and the access it gives is never stored.
 
 ## Files
 
@@ -44,6 +57,8 @@ Keys, feeds, saved and watched videos stay in this browser. Keys are never part 
 | `js/view-*.js` | The screens: lists, one video, channels, settings |
 | `js/library.js` | The owner's data, and how two copies are combined |
 | `js/catalogue.js` | Which YouTube data is loaded, renewed and deleted |
+| `js/sync.js` | When and how devices are kept the same |
+| `js/github.js` | Everything that depends on GitHub |
 | `js/youtube.js` | Everything that depends on YouTube |
 | `js/signin.js` | Google sign-in, separate so that the rest works without it |
 | `js/rules.js` | What is a Short, a live stream or a normal video |
