@@ -17,7 +17,7 @@ export class YouTubeError extends Error {
  * `calls` counts requests, and each one costs 1 quota unit.
  */
 export function createClient({ key, token }) {
-  const client = { calls: 0, resolveChannels, listPlaylistVideoIds, getVideos, listSubscriptions };
+  const client = { calls: 0, resolveChannels, listUploads, listPlaylistVideoIds, getVideos, listSubscriptions };
   // These go in a header, so that they never appear in a web address.
   const headers = token ? { Authorization: `Bearer ${token}` } : { 'X-Goog-Api-Key': key };
   return client;
@@ -55,12 +55,27 @@ export function createClient({ key, token }) {
       channels.set(item.id, {
         id: item.id,
         title: item.snippet.title,
+        thumbnail: item.snippet.thumbnails?.default?.url ?? null,
         uploads: item.contentDetails.relatedPlaylists.uploads,
       });
     }
     return { channels: [...channels.values()], notFound };
   }
 
+  /** One page of a channel's uploads. Returns { videos: [ids], next: page token or null }. */
+  async function listUploads(playlistId, pageToken) {
+    const params = { part: 'contentDetails', playlistId, maxResults: PAGE };
+    if (pageToken) params.pageToken = pageToken;
+    try {
+      const page = await get('playlistItems', params);
+      return { videos: (page.items ?? []).map((item) => item.contentDetails.videoId), next: page.nextPageToken ?? null };
+    } catch (error) {
+      if (error.reason === 'playlistNotFound') return { videos: [], next: null }; // the channel has no uploads
+      throw error;
+    }
+  }
+
+  /** Used only by the archived feasibility test. */
   async function listPlaylistVideoIds(playlistId, limit = PAGE) {
     const ids = [];
     let pageToken = '';
@@ -112,7 +127,8 @@ export function readVideo(item) {
     id: item.id,
     title: snippet.title ?? '',
     channelId: snippet.channelId ?? null,
-    publishedAt: snippet.publishedAt ?? null,
+    channelTitle: snippet.channelTitle ?? '',
+    publishedAt: snippet.publishedAt ?? '',
     categoryId: snippet.categoryId ?? null,
     live: snippet.liveBroadcastContent ?? 'none',
     finishedStream: Boolean(liveStreamingDetails?.actualEndTime),
@@ -151,7 +167,20 @@ export function parseVideoId(text) {
   return match ? match[1] : null;
 }
 
+/** Reads the Takeout file. Returns [{ id, label }], whatever language the headings are in. */
+export function parseTakeout(text) {
+  return text.split(/\r?\n/).flatMap((line) => {
+    const id = parseChannel(line)?.id;
+    if (!id) return [];
+    const last = /,\s*("(?:[^"]|"")*"|[^,]*)\s*$/.exec(line)?.[1] ?? '';
+    const label = last.replace(/^"|"$/g, '').replaceAll('""', '"');
+    return [{ id, label: /^UC[\w-]{22}$|^https?:/.test(label) ? '' : label }];
+  });
+}
+
 export const watchUrl = (videoId) => `https://www.youtube.com/watch?v=${videoId}`;
+export const channelUrl = (channelId) => `https://www.youtube.com/channel/${channelId}`;
+export const searchUrl = (words) => `https://www.youtube.com/results?${new URLSearchParams({ search_query: words })}`;
 
 function explainApiError(status, error) {
   const detail = error?.details?.find((d) => d.reason)?.reason;
@@ -162,6 +191,7 @@ function explainApiError(status, error) {
     API_KEY_SERVICE_BLOCKED: 'The API key is not allowed to use the YouTube Data API. Check its API restriction in Google Cloud.',
     SERVICE_DISABLED: 'The YouTube Data API v3 is not enabled in the Google Cloud project.',
     quotaExceeded: 'The daily YouTube allowance is used up. It resets at midnight, Pacific time.',
+    rateLimitExceeded: 'YouTube received too many requests at once. Wait a minute and try again.',
     playlistNotFound: 'YouTube could not find this list of videos.',
     subscriptionForbidden: 'This account may not read the subscriptions. Check that you chose the right account.',
     youtubeSignupRequired: 'The account you chose has no YouTube channel. Try again with the account that holds your subscriptions.',
@@ -194,9 +224,13 @@ function loadPlayerCode() {
   return playerCode;
 }
 
-/** Replaces `element` with a YouTube player. `on` can hold ready, state and error functions. */
-export async function createPlayer(element, videoId, on = {}) {
+/**
+ * Replaces `element` with a YouTube player. `on` can hold ready, state and error functions.
+ * Returns null if `stillWanted` says that the owner has already left the screen.
+ */
+export async function createPlayer(element, videoId, on = {}, stillWanted = () => true) {
   const YT = await loadPlayerCode();
+  if (!stillWanted()) return null;
   const states = { '-1': 'not started', 0: 'ended', 1: 'playing', 2: 'paused', 3: 'loading', 5: 'ready to play' };
   return new YT.Player(element, {
     videoId,

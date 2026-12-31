@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isClientId } from '../js/signin.js';
-import { parseChannel, parseDuration, parseVideoId, readVideo } from '../js/youtube.js';
+import { parseChannel, parseDuration, parseTakeout, parseVideoId, readVideo } from '../js/youtube.js';
 
 const ID = `UC${'a'.repeat(22)}`;
 
@@ -45,4 +45,12 @@ test('only a client ID is accepted, never a secret or a key', () => {
   assert.equal(isClientId('123-abc.apps.googleusercontent.com'), true);
   assert.equal(isClientId('GOCSPX-not-a-real-secret'), false);
   assert.equal(isClientId('not a key'), false);
+});
+
+test('the Takeout file is read whatever its language', () => {
+  const other = `UC${'b'.repeat(22)}`;
+  const text = `ID des chaînes,URL des chaînes,Titres des chaînes\r\n${ID},http://www.youtube.com/channel/${ID},Été\r\n${other},http://www.youtube.com/channel/${other},"A ""quoted"", name"\r\n\r\n`;
+  assert.deepEqual(parseTakeout(text), [{ id: ID, label: 'Été' }, { id: other, label: 'A "quoted", name' }]);
+  assert.deepEqual(parseTakeout(ID), [{ id: ID, label: '' }]);
+  assert.deepEqual(parseTakeout('nothing here'), []);
 });

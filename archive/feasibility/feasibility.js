@@ -1,7 +1,7 @@
 // The page for step 1a. It is temporary: later steps replace it and keep rules.js and youtube.js.
-import { classify, isHidden } from './rules.js';
-import { createClient, createPlayer, parseChannel, parseVideoId, watchUrl } from './youtube.js';
-import { isClientId, loadSignIn, signIn } from './signin.js';
+import { classify, isHidden } from '../../js/rules.js';
+import { createClient, createPlayer, parseChannel, parseVideoId, watchUrl } from '../../js/youtube.js';
+import { isClientId, loadSignIn, signIn } from '../../js/signin.js';
 
 const KEY = 'videnda.youtubeKey';
 const CLIENT_ID = 'videnda.googleClientId';

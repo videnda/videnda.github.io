@@ -1,19 +1,25 @@
 # Videnda
 
-*Latin: "things to be seen".*
+A calm personal library of YouTube channels, sorted into your own feeds, newest first. No recommendations, comments, view counts or autoplay.
 
-A calm personal library of the YouTube channels you already subscribe to, sorted into feeds you define. You pick what to watch from a list, newest first. Nothing is chosen for you: no recommendations, comments, view counts or autoplay of the next video.
+It runs entirely in the browser. There is no server, and this repository contains no personal data.
 
-**Current state: step 1, a feasibility test.** The library itself is not built yet. See `HANDOFF.md`.
+## Using it
 
-## What the test page does
+1. **Settings:** add a YouTube API key. Add a Google client ID too if you want to import subscriptions with one tap.
+2. **Channels:** tap "Check for new subscriptions". New channels go to "Unsorted". You can also import `subscriptions.csv` from Google Takeout, or add a channel by its address or @handle.
+3. **Sort:** create feeds, select several channels (hold Shift to select a range), choose a feed, then "Add to feed". A channel can be in several feeds.
+4. **Watch:** open "All" or a feed. Each has its own switches for Shorts and live streams, which are hidden by default. A video is marked as watched at 90%, or with its button, which also undoes it.
+5. **Backup:** Settings, then "Export". "Add a backup" combines it with what you have. "Go back to a backup" undoes later changes.
 
-1. **Playback.** Plays a video with YouTube's own player and ticks off what works: loading, playing, full screen, reaching 90%, reaching the end.
-2. **API key.** Saves your YouTube API key in this browser only. It is sent only to Google.
-3. **Shorts and live rules.** Checks the newest uploads of the channels you enter and lists every video the app would hide, so that you can confirm none is a normal video.
-4. **Google sign-in.** Reads the list of channels you subscribe to. It can only read, and the access it receives is never stored. The client ID it needs is saved in this browser only.
+Good to know:
 
-## How videos are sorted
+- A channel checked in the last 30 minutes is not checked again unless you press "Refresh".
+- A list stops at the point where a channel's older videos are not loaded yet. "Show more" continues.
+- Search covers what is already loaded on this device, with a link to the same search on YouTube.
+- Feeds, saved and watched videos are not shared between devices yet. Use a backup to copy them.
+
+## What is hidden
 
 | Video | Result |
 | --- | --- |
@@ -28,17 +34,21 @@ Dates and limits come from [YouTube's help page](https://support.google.com/yout
 
 ## Privacy
 
-There is no server. The key, the client ID and the test results stay in your browser. Playing a video or loading a thumbnail contacts YouTube, as on YouTube itself. Once a client ID is saved, opening the page also loads Google's sign-in code.
+Keys, feeds, saved and watched videos stay in this browser. Keys are never part of a backup. Video details from YouTube are kept for at most 30 days. Loading a list, a picture or a video contacts YouTube, and opening "Channels" loads Google's sign-in code if a client ID is set. Sign-in can only read the list of subscriptions, and the access it gives is never stored.
 
 ## Files
 
 | File | Role |
 | --- | --- |
-| `index.html`, `css/style.css`, `js/feasibility.js` | The test page. Later steps replace it. |
-| `js/rules.js` | Decides what is a Short, a live stream or a normal video |
+| `js/app.js` | Starts the app and chooses the screen |
+| `js/view-*.js` | The screens: lists, one video, channels, settings |
+| `js/library.js` | The owner's data, and how two copies are combined |
+| `js/catalogue.js` | Which YouTube data is loaded, renewed and deleted |
 | `js/youtube.js` | Everything that depends on YouTube |
 | `js/signin.js` | Google sign-in, separate so that the rest works without it |
-| `manifest.webmanifest`, `icons/` | Name and icon for the phone's home screen |
-| `tests/` | Automated tests. Run them with `node --test tests/*.mjs` |
+| `js/rules.js` | What is a Short, a live stream or a normal video |
+| `js/storage.js`, `js/dom.js` | Storage in the browser, and small page-building helpers |
+| `tests/` | Automated tests: `node --test tests/*.mjs` |
+| `archive/` | Files no longer used, such as the first test page |
 
 The site is plain files, with nothing to compile. To try it on a computer, run `python3 -m http.server` in this folder and open `http://localhost:8000`.
