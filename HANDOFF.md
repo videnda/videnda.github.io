@@ -1,6 +1,6 @@
 # Handoff
 
-Last updated: 30 December 2026.
+Last updated: 31 December 2026.
 
 ## State
 
@@ -14,7 +14,7 @@ Step 1a (feasibility test page) is written and tested with made-up data. It has 
 
 ## Next steps
 
-1. Rename the GitHub organization and this repository to `videnda` and `videnda.github.io`, then check that the test page opens at `https://videnda.github.io` (published from branch `main`).
+1. Done: the test page is published from branch `main` at `https://videnda.github.io`. If publishing ever stays "queued" for more than a few minutes, set the branch to None and then back to `main` in the repository settings, under Pages. That started a new job when restarting the old one did not.
 2. Create the Google Cloud project **through Google's Personal mode page** (`https://console.cloud.google.com/auth/overview/personal`), because that page creates the project and the sign-in client together and an existing project of another kind cannot be converted. Then, in the same project, enable the YouTube Data API v3 and create an API key restricted to that API and to the site's address (`videnda.github.io` and `videnda.github.io/*`).
 3. Run the test on the PC and the phone. Go on only if videos play and no normal video is hidden.
 4. **1b:** Google sign-in in Personal mode returns the subscription list. Test it from the phone's home-screen icon as well.
