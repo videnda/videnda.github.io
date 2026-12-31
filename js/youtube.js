@@ -12,19 +12,21 @@ export class YouTubeError extends Error {
   }
 }
 
-/** One client per key. `calls` counts requests, and each one costs 1 quota unit. */
-export function createClient(key) {
-  const client = { calls: 0, resolveChannels, listPlaylistVideoIds, getVideos };
+/**
+ * Pass { key } for public data, or { token } from sign-in for the owner's subscriptions.
+ * `calls` counts requests, and each one costs 1 quota unit.
+ */
+export function createClient({ key, token }) {
+  const client = { calls: 0, resolveChannels, listPlaylistVideoIds, getVideos, listSubscriptions };
+  // These go in a header, so that they never appear in a web address.
+  const headers = token ? { Authorization: `Bearer ${token}` } : { 'X-Goog-Api-Key': key };
   return client;
 
   async function get(resource, params) {
     client.calls += 1;
     let response;
     try {
-      // The key goes in a header, so that it never appears in a web address.
-      response = await fetch(`${API}${resource}?${new URLSearchParams(params)}`, {
-        headers: { 'X-Goog-Api-Key': key },
-      });
+      response = await fetch(`${API}${resource}?${new URLSearchParams(params)}`, { headers });
     } catch {
       throw new YouTubeError('YouTube could not be reached. Check the connection or pause browser extensions for this site.', 'network');
     }
@@ -72,6 +74,22 @@ export function createClient(key) {
     return ids.slice(0, limit);
   }
 
+  /** Needs a token. Returns [{ id, title }]. */
+  async function listSubscriptions() {
+    const found = new Map(); // a channel could appear twice if the list changes while it is read
+    let pageToken = '';
+    do {
+      const params = { part: 'snippet', mine: true, order: 'alphabetical', maxResults: PAGE };
+      if (pageToken) params.pageToken = pageToken;
+      const page = await get('subscriptions', params);
+      for (const { snippet } of page.items ?? []) {
+        found.set(snippet.resourceId.channelId, { id: snippet.resourceId.channelId, title: snippet.title });
+      }
+      pageToken = page.nextPageToken;
+    } while (pageToken);
+    return [...found.values()];
+  }
+
   async function getVideos(ids) {
     const videos = [];
     for (const group of chunk(ids, PAGE)) {
@@ -114,9 +132,9 @@ export function parseDuration(text) {
   return days * 86400 + hours * 3600 + minutes * 60 + seconds || null;
 }
 
-/** Reads a channel address, a channel ID or a handle. Returns null if it is none of these. */
+/** Reads a channel address, ID or handle, or a line of the Takeout file. Returns null if it is none of these. */
 export function parseChannel(text) {
-  const id = /(?:^|\/channel\/)(UC[\w-]{22})(?=$|[/?#])/.exec(text.trim());
+  const id = /(?:^"?|\/channel\/)(UC[\w-]{22})(?=$|[/?#",;\t])/.exec(text.trim());
   if (id) return { id: id[1] };
   const handle = /(?:^|youtube\.com\/)(@[^\s/?#]+)/i.exec(text.trim());
   if (!handle) return null;
@@ -145,6 +163,8 @@ function explainApiError(status, error) {
     SERVICE_DISABLED: 'The YouTube Data API v3 is not enabled in the Google Cloud project.',
     quotaExceeded: 'The daily YouTube allowance is used up. It resets at midnight, Pacific time.',
     playlistNotFound: 'YouTube could not find this list of videos.',
+    subscriptionForbidden: 'This account may not read the subscriptions. Check that you chose the right account.',
+    youtubeSignupRequired: 'The account you chose has no YouTube channel. Try again with the account that holds your subscriptions.',
   };
   return new YouTubeError(messages[reason] ?? `YouTube refused the request (${reason}).`, reason);
 }

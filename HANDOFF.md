@@ -4,7 +4,11 @@ Last updated: 31 December 2026.
 
 ## State
 
-Step 1a (feasibility test page) is online. Playback passed in Firefox on the PC and on Android (loading, playing, full screen, 90% and end detection). The Shorts and live rules have passed automated tests with made-up data but have **not** been tried with a real API key yet.
+Step 1 (feasibility test page) is online.
+
+- **Playback:** passed in Firefox on the PC and on Android.
+- **Shorts and live rules:** first real run on 4 channels and 200 videos: 64 hidden as Shorts, all of them also on YouTube's own list, none missed, 35 finished recordings shown. A larger sample is still needed, including a stream that is live and a music channel.
+- **Google sign-in:** built and tested with a stand-in for Google. **Not** yet tried with the real sign-in window.
 
 ## Rules for working on this project
 
@@ -15,8 +19,8 @@ Step 1a (feasibility test page) is online. Playback passed in Firefox on the PC 
 ## Next steps
 
 1. Done: the test page is published from branch `main` at `https://videnda.github.io`. If publishing ever stays "queued" for more than a few minutes, set the branch to None and then back to `main` in the repository settings, under Pages. That started a new job when restarting the old one did not.
-2. Create the Google Cloud project **through Google's Personal mode page** (`https://console.cloud.google.com/auth/overview/personal`), because that page creates the project and the sign-in client together and an existing project of another kind cannot be converted. Then, in the same project, enable the YouTube Data API v3 and create an API key restricted to that API and to the site's address (`videnda.github.io` and `videnda.github.io/*`).
-3. Run the Shorts and live rules on a sample of real channels. Go on only if no normal video is hidden.
+2. Done: the Google Cloud project was created **through Google's Personal mode page** (`https://console.cloud.google.com/auth/overview/personal`), which creates the project and the sign-in client together. An existing project of another kind cannot be converted. The API key belongs to the same project and is restricted to the YouTube Data API v3 and to `videnda.github.io` and `videnda.github.io/*`.
+3. Run the Shorts and live rules on all the owner's channels. Go on only if no normal video is hidden.
 4. **1b:** Google sign-in in Personal mode returns the subscription list. Test it from the phone's home-screen icon as well.
 5. **2:** library without sync: Takeout import, feeds, Unsorted, quick sorting, feed view, search, player, watched, saved, export and restore.
 6. **3:** sync between devices, with automated tests of the merging.
@@ -35,6 +39,8 @@ Step 1a (feasibility test page) is online. Playback passed in Firefox on the PC 
 | Follows the device's light or dark setting; dense on PC, airy on phone | Owner's choice |
 | Marked as watched at 90%, or by a button that can undo it | Proposed default |
 | API key sent in a header, not in the web address | Keeps it out of logs and history |
+| Client ID entered on each device, not written in the code | It is not a secret, but it would link the public code to the owner's Google project |
+| Sign-in code loads before the tap | Browsers block sign-in windows that do not open directly on a tap |
 | Music exception in the Shorts rule | YouTube kept 1 to 3 minute vertical videos from music channels as normal until 8 December 2025. The API does not identify those channels, so the Music category is used as a sign. A music channel using another category could still be misjudged |
 | Hidden YouTube lists (`UUSH`, `UULF`) used only to check the rule in the test | Undocumented, so the app must not rely on them |
 

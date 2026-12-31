@@ -5,18 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- YouTube refuses to play (error 153) if the browser does not say which site is asking. -->
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <!-- Only this site and YouTube may run code here, which protects the stored key. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.youtube.com; style-src 'self'; img-src 'self' https://i.ytimg.com; connect-src https://www.googleapis.com; frame-src https://www.youtube.com; base-uri 'none'; form-action 'none'">
+  <!-- Only this site, YouTube and Google sign-in may run code here, which protects the stored key. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.youtube.com https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; img-src 'self' https://i.ytimg.com; connect-src https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://www.youtube.com https://accounts.google.com/gsi/; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <meta name="color-scheme" content="light dark">
   <title>Videnda: feasibility test</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/feasibility.js"></script>
 </head>
 <body>
 <main>
-  <h1>Videnda <small>feasibility test, step 1a</small></h1>
+  <h1>Videnda <small>feasibility test, step 1</small></h1>
 
   <section>
     <h2>1. Playback</h2>
@@ -39,14 +40,14 @@
       <label for="key-input">API key</label>
       <input id="key-input" type="password" autocomplete="off" spellcheck="false">
       <button>Save key</button>
-      <button type="button" id="key-remove">Remove key</button>
+      <button type="button" id="key-remove" class="quiet">Remove key</button>
     </form>
     <p id="key-message" class="message" role="status"></p>
   </section>
 
   <section>
     <h2>3. Shorts and live rules</h2>
-    <p>Enter 10 to 20 channels, one per line: a channel address, an @handle or a channel ID. Include some that post Shorts, some that stream live, and one or two music channels.</p>
+    <p>Enter channels, one per line: addresses, @handles, channel IDs, or whole lines of the Takeout file. Include some that post Shorts, some that stream live, and one or two music channels.</p>
     <form id="rules-form">
       <label for="channels-input">Channels</label>
       <textarea id="channels-input" rows="8" spellcheck="false" placeholder="@example&#10;https://www.youtube.com/channel/UC…"></textarea>
@@ -61,6 +62,24 @@
       <dl id="summary" class="summary"></dl>
       <p><button type="button" id="copy">Copy report</button> The report holds counts and any problem videos, with their titles. It never holds the key.</p>
       <div id="lists"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Google sign-in</h2>
+    <p>This reads your list of subscriptions and cannot change anything. Enter the <strong>client ID</strong>, which ends in <code>.apps.googleusercontent.com</code>. Never enter the client secret.</p>
+    <form id="client-form" class="row">
+      <label for="client-input">Client ID</label>
+      <input id="client-input" type="text" autocomplete="off" spellcheck="false">
+      <button>Save client ID</button>
+      <button type="button" id="client-remove" class="quiet">Remove</button>
+    </form>
+    <p id="client-message" class="message" role="status"></p>
+    <p><button type="button" id="sign-in" disabled>Sign in and read my subscriptions</button></p>
+    <p id="sign-in-message" class="message" role="status"></p>
+    <div id="subscriptions-box" hidden>
+      <p><button type="button" id="use-subscriptions" class="quiet">Copy these channels into section 3</button></p>
+      <details><summary>Show the channels</summary><ul id="subscriptions" class="names"></ul></details>
     </div>
   </section>
 </main>

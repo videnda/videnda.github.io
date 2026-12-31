@@ -1,8 +1,10 @@
 // The page for step 1a. It is temporary: later steps replace it and keep rules.js and youtube.js.
 import { classify, isHidden } from './rules.js';
 import { createClient, createPlayer, parseChannel, parseVideoId, watchUrl } from './youtube.js';
+import { isClientId, loadSignIn, signIn } from './signin.js';
 
 const KEY = 'videnda.youtubeKey';
+const CLIENT_ID = 'videnda.googleClientId';
 const WATCHED_AT = 0.9;
 const $ = (id) => document.getElementById(id);
 
@@ -116,7 +118,7 @@ $('rules-form').addEventListener('submit', async (event) => {
   $('results').hidden = true;
   say('rules-message', 'Looking up the channels…');
   try {
-    const client = createClient(key);
+    const client = createClient({ key });
     const { channels, notFound } = await client.resolveChannels(wanted.filter(Boolean));
     const failed = [];
     const videos = [];
@@ -287,7 +289,7 @@ $('copy').addEventListener('click', async () => {
   const g = groups();
   const list = (name, videos) => (videos.length ? [`\n${name}`, ...videos.map((v) => `- ${v.id} ${v.title} (${describe(v)})`)] : []);
   const text = [
-    'Videnda step 1a report',
+    'Videnda step 1 report',
     ...summaryRows().map(([name, value]) => `${name}: ${value}`),
     `Playback on this device: ${[...done].map((name) => CHECKS[name]).join(', ') || 'not tested'}`,
     ...list('Possible mistakes', g.suspects),
@@ -301,4 +303,61 @@ $('copy').addEventListener('click', async () => {
     $('copy').textContent = 'Copying was blocked by the browser';
   }
   setTimeout(() => { $('copy').textContent = 'Copy report'; }, 2500);
+});
+
+// ---------- 4. Sign-in ----------
+
+async function showSignInState() {
+  const clientId = localStorage.getItem(CLIENT_ID);
+  $('client-remove').disabled = !clientId;
+  $('sign-in').disabled = true;
+  if (!clientId) return say('client-message', 'No client ID saved yet.');
+  say('client-message', 'A client ID is saved in this browser.');
+  try {
+    await loadSignIn();
+    $('sign-in').disabled = !localStorage.getItem(CLIENT_ID);
+  } catch (error) {
+    say('sign-in-message', error.message, true);
+  }
+}
+showSignInState();
+
+$('client-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const clientId = $('client-input').value.trim();
+  if (!isClientId(clientId)) return say('client-message', 'This is not a client ID. It should end in .apps.googleusercontent.com.', true);
+  localStorage.setItem(CLIENT_ID, clientId);
+  $('client-input').value = '';
+  showSignInState();
+});
+$('client-remove').addEventListener('click', () => {
+  localStorage.removeItem(CLIENT_ID);
+  showSignInState();
+});
+
+$('sign-in').addEventListener('click', async () => {
+  $('sign-in').disabled = true;
+  $('subscriptions-box').hidden = true;
+  say('sign-in-message', 'Waiting for the Google window…');
+  try {
+    const token = await signIn(localStorage.getItem(CLIENT_ID));
+    say('sign-in-message', 'Signed in. Reading your subscriptions…');
+    const subscriptions = await createClient({ token }).listSubscriptions();
+    const installed = window.matchMedia('(display-mode: standalone)').matches;
+    say('sign-in-message', `Sign-in works${installed ? ' from the home-screen icon' : ''}: ${subscriptions.length} subscriptions found.`);
+    $('subscriptions').replaceChildren(...subscriptions.map(({ title }) => {
+      const item = document.createElement('li');
+      item.textContent = title;
+      return item;
+    }));
+    $('use-subscriptions').onclick = () => {
+      $('channels-input').value = subscriptions.map(({ id }) => id).join('\n');
+      $('rules-form').scrollIntoView();
+    };
+    $('subscriptions-box').hidden = false;
+  } catch (error) {
+    say('sign-in-message', error.message, true);
+  } finally {
+    $('sign-in').disabled = false;
+  }
 });
